@@ -1,0 +1,74 @@
+# AsterDex Futures V3 connector configuration.
+# Copy to config.yml and fill in your credentials.
+
+# Both testnet URLs below are verified live (REST exchangeInfo returns real
+# symbol data, WS upgrades and streams live bookTicker frames for BTCUSDT).
+# Note: this testnet has been observed to never emit <symbol>@markPrice@1s
+# (mark_price/unrealized_pnl instead track the live book mid as a fallback —
+# see README.md's "Mark price and unrealized PnL" section).
+#
+# Use mainnet URLs for production:
+#   aster_rest_url: https://fapi.asterdex.com
+#   aster_ws_url: wss://fstream.asterdex.com
+aster_rest_url: https://fapi.asterdex-testnet.com
+aster_ws_url: wss://fstream.asterdex-testnet.com
+
+# Name is this service's globally-unique identity — must match the
+# service's own name ("aster"). Sent as X-Service-Name when
+# connecting, and stamped as the Source on outbound envelopes. Falls back to
+# the process's working directory name if omitted, but should be set
+# explicitly. venue defaults to this value when omitted — set venue only if
+# it must differ from this service's own identity.
+name: aster
+
+symbols:
+    - aster_symbol: BTCUSDT
+      symbol: BTC-USDT
+    - aster_symbol: ETHUSDT
+      symbol: ETH-USDT
+
+# Price levels per side requested from AsterDex's partial-depth stream.
+# AsterDex only allows 5, 10, or 20 — the connector clamps to the nearest
+# valid value. Defaults to 20 if unset.
+book_depth: 20
+
+# Futures V3 requests are EIP-712 signed (not HMAC). The domain below must match
+# the environment exactly or signature verification fails server-side.
+#   chain_id: 1666 = mainnet, 714 = testnet
+eip712_domain:
+    name: AsterSignTransaction
+    version: "1"
+    chain_id: 714
+    verifying_contract: "0x0000000000000000000000000000000000000000"
+
+slippage_pct: 3.0
+quantbook_ws_url: ws://localhost:8080/ws
+# Required if the Quantbook server has MASTER_PASSWORD set. Generate one in the
+# Explorer's "API Keys" panel. QUANTBOOK_API_KEY env var overrides this if set.
+# quantbook_api_key: ""
+reconnect_base_ms: 500
+reconnect_max_ms: 30000
+
+# Optional. How long (seconds) this service's durable account snapshots are
+# kept, overriding the Quantbook server's account_ttl_seconds. Leave unset to
+# use the server-wide value.
+# account_ttl_seconds: 2592000
+
+# Single-account shorthand — omit 'accounts' and set these top-level fields.
+# Create an "Agent" API wallet at https://www.asterdex.com/en/api-wallet to get
+# signer_address/private_key_hex; user_address is your main trading wallet.
+# ASTER_PRIVATE_KEY env var overrides private_key_hex.
+user_address: "0xYOUR_MAIN_ACCOUNT_ADDRESS"
+signer_address: "0xYOUR_API_WALLET_ADDRESS"
+private_key_hex: "0xYOUR_API_WALLET_PRIVATE_KEY_HEX"
+
+# Multi-account — set 'accounts' to override the single-account shorthand above.
+# accounts:
+#   - account_id: "aster1"
+#     user_address: "0xACCOUNT_A_MAIN_ADDRESS"
+#     signer_address: "0xACCOUNT_A_API_WALLET_ADDRESS"
+#     private_key_hex: "0xACCOUNT_A_API_WALLET_PRIVATE_KEY_HEX"
+#   - account_id: "aster2"
+#     user_address: "0xACCOUNT_B_MAIN_ADDRESS"
+#     signer_address: "0xACCOUNT_B_API_WALLET_ADDRESS"
+#     private_key_hex: "0xACCOUNT_B_API_WALLET_PRIVATE_KEY_HEX"
